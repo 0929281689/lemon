@@ -715,5 +715,17 @@
   render();
 })();
 </script>
+
+<style>
+.beetle-game{position:absolute;top:84px;left:0;z-index:20;display:flex;align-items:center;gap:6px;text-decoration:none;animation:beetle-fly 14s linear infinite;will-change:transform}
+.beetle-game .beetle-label{background:rgba(20,60,20,.82);color:#fff;font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.beetle-game svg{width:58px;height:58px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));animation:beetle-bob 1.2s ease-in-out infinite}
+@keyframes beetle-fly{0%{transform:translate(-90px,0)}25%{transform:translate(28vw,34px)}50%{transform:translate(55vw,-6px)}75%{transform:translate(80vw,30px)}100%{transform:translate(105vw,0)}}
+@keyframes beetle-bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.beetle-game,.beetle-game svg{animation:none}.beetle-game{left:12px}}
+</style>
+<a class="beetle-game" href="https://muse.ai/s/ning-meng-yuan-zhua-xing-tian-78c95545-xyo6xogxhxhixmxxw/4GpzpaReB4YAnViJXRSJ52AiXB34jzNNB13gzB36PB4" target="_blank" rel="noopener" aria-label="玩抓星天牛幼蟲小遊戲">
+<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 28 C30 8 12 6 4 12 M50 28 C70 8 88 6 96 12" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="58" rx="20" ry="30" fill="#263238"/><ellipse cx="50" cy="32" rx="13" ry="11" fill="#111"/><path d="M50 40 L50 86" stroke="#111" stroke-width="3"/><g fill="#fff"><circle cx="40" cy="50" r="3.2"/><circle cx="60" cy="50" r="3.2"/><circle cx="43" cy="64" r="2.8"/><circle cx="58" cy="64" r="2.8"/><circle cx="40" cy="76" r="2.4"/><circle cx="60" cy="76" r="2.4"/><circle cx="50" cy="57" r="2.4"/></g><g stroke="#222" stroke-width="4" stroke-linecap="round"><path d="M32 46 L14 38 M31 60 L12 60 M34 74 L18 84 M68 46 L86 38 M69 60 L88 60 M66 74 L82 84"/></g><ellipse cx="34" cy="52" rx="16" ry="7" fill="rgba(255,255,255,.45)" transform="rotate(-28 34 52)"/><ellipse cx="66" cy="52" rx="16" ry="7" fill="rgba(255,255,255,.45)" transform="rotate(28 66 52)"/></svg>
+<span class="beetle-label">抓星天牛幼蟲小遊戲</span></a>
 </body>
 </html>
