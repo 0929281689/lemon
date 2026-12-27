@@ -1,12 +1,986 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=https://muse.ai/s/ning-meng-yuan-zhua-xing-tian-78c95545-xyo6xogxhxhixmxxw/4GpzpaReB4YAnViJXRSJ52AiXB34jzNNB13gzB36PB4">
-<title>抓星天牛幼蟲巡園大作戰｜高樹鴻福有機檸檬園</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>檸檬園抓星天牛幼蟲小遊戲</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e7f4e4; --panel:#ffffff; --ink:#173d22; --ink-soft:#4c6b52;
+    --line:#cfe5cc; --green:#1e7a34; --green-deep:#14532d; --lemon:#f2c500;
+    --danger:#d64545; --chip:#f2f9ee; --shadow:0 18px 40px rgba(20,83,45,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0c1d12; --panel:#14291a; --ink:#e8f5e4; --ink-soft:#a9c6ab;
+      --line:#27492f; --green:#4cc96a; --green-deep:#bfe8c4; --chip:#1a3521;
+      --shadow:0 18px 40px rgba(0,0,0,.45); }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));}
+  button{font-family:inherit; cursor:pointer; min-height:2.25rem;}
+  .wrap{max-width:980px; margin:0 auto; padding:14px 14px 28px;}
+
+  /* ---------- HUD ---------- */
+  .hud{display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin-bottom:10px;}
+  .chip{background:var(--panel); border:1.5px solid var(--line); border-radius:14px;
+    padding:6px 14px 7px; display:flex; flex-direction:column; justify-content:center; min-width:84px;}
+  .chip .label{font-size:.72rem; font-weight:700; letter-spacing:.14em; color:var(--ink-soft);}
+  .chip .value{font-size:1.35rem; font-weight:900; line-height:1.15; font-variant-numeric:tabular-nums;}
+  .chip .value small{font-size:.8rem; font-weight:700; color:var(--ink-soft);}
+  .chip.combo.hot .value{color:#e07b00;}
+  .chip.grow{flex:1 1 180px;}
+  .timebar{height:10px; border-radius:99px; background:var(--line); overflow:hidden; margin-top:5px;}
+  .timebar i{display:block; height:100%; width:100%; border-radius:99px;
+    background:linear-gradient(90deg,#57b93c,#a8d81e); transition:width .12s linear;}
+  .timebar.low i{background:linear-gradient(90deg,#e05252,#f08c2e);}
+  .leaves{display:flex; gap:2px; align-items:center; padding-top:3px;}
+  .leaves svg{width:17px; height:17px; flex:none;}
+  .leaves .lost{opacity:.22; filter:grayscale(1);}
+  .hud-btns{display:flex; gap:8px; margin-left:auto;}
+  .icon-btn{background:var(--panel); border:1.5px solid var(--line); color:var(--ink);
+    border-radius:14px; width:52px; display:grid; place-items:center; padding:0;}
+  .icon-btn svg{width:22px; height:22px;}
+  .icon-btn:active{transform:scale(.95);}
+  .score-pop{animation:pop .25s ease;}
+  @keyframes pop{40%{transform:scale(1.22);}}
+
+  /* ---------- Stage ---------- */
+  .stage{position:relative; border-radius:24px; overflow:hidden; box-shadow:var(--shadow);
+    border:2px solid rgba(20,83,45,.25); aspect-ratio:16/10.4; user-select:none; touch-action:manipulation;
+    background:linear-gradient(180deg,#a8dcf2 0%,#cdeef7 34%,#e6f7d8 58%,#b9e29a 59%,#8fce6e 100%);}
+  .stage .sun{position:absolute; top:4%; right:5%; width:64px; height:64px; border-radius:50%;
+    background:radial-gradient(circle,#fff3a6 0 42%,#ffd93b 60%,rgba(255,217,59,0) 72%);}
+  .cloud{position:absolute; background:#fff; border-radius:99px; opacity:.9; animation:drift 46s linear infinite;}
+  .cloud::before,.cloud::after{content:""; position:absolute; background:#fff; border-radius:50%;}
+  .cloud.c1{width:110px;height:30px;top:7%;left:-12%;}
+  .cloud.c1::before{width:48px;height:48px;top:-24px;left:16px;}
+  .cloud.c1::after{width:34px;height:34px;top:-15px;left:58px;}
+  .cloud.c2{width:80px;height:23px;top:16%;left:-16%;animation-duration:64s;animation-delay:-30s;opacity:.75;}
+  .cloud.c2::before{width:36px;height:36px;top:-18px;left:12px;}
+  .cloud.c2::after{width:26px;height:26px;top:-11px;left:44px;}
+  @keyframes drift{to{transform:translateX(1250%);}}
+  .mountains{position:absolute; left:0; right:0; top:26%; width:100%; height:34%;}
+  .ground{position:absolute; left:0; right:0; bottom:0; height:15%;
+    background:linear-gradient(180deg,#7cc45c,#5da544);}
+  .ground::before{content:""; position:absolute; inset:0;
+    background-image:radial-gradient(rgba(255,255,255,.28) 1.4px, transparent 1.5px),
+                     radial-gradient(rgba(20,83,45,.25) 1.4px, transparent 1.5px);
+    background-size:46px 22px, 62px 30px; background-position:0 0, 18px 9px;}
+  .flash{position:absolute; inset:0; pointer-events:none; opacity:0; z-index:6;
+    box-shadow:inset 0 0 90px rgba(214,69,69,.85); transition:opacity .12s;}
+  .flash.on{opacity:1;}
+
+  .grid{position:absolute; inset:3.5% 3% 2%; display:grid;
+    grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); z-index:3;}
+
+  /* ---------- Tree cell ---------- */
+  .tree{position:relative; background:none; border:none; padding:0; min-height:0; border-radius:18px;}
+  .tree:disabled{opacity:1; color:inherit; cursor:default;}
+  .tree:focus-visible{outline:3px solid var(--lemon); outline-offset:-3px;}
+  .tree .key{position:absolute; top:2px; left:8px; z-index:5; font-size:.68rem; font-weight:900;
+    color:rgba(20,83,45,.55); background:rgba(255,255,255,.55); border-radius:6px; padding:0 5px;}
+  .canopy{position:absolute; left:50%; top:0; width:min(78%,168px); aspect-ratio:1/.82;
+    transform:translateX(-50%); transition:transform .15s;}
+  .tree:nth-child(3n+2) .canopy{width:min(86%,184px);}
+  .tree:nth-child(2) .canopy,.tree:nth-child(8) .canopy{filter:hue-rotate(-9deg);}
+  .tree:nth-child(4) .canopy,.tree:nth-child(9) .canopy{filter:hue-rotate(8deg) brightness(1.04);}
+  .canopy i{position:absolute; border-radius:50%; display:block;}
+  .canopy .b1{inset:8% 12% 20% 12%; background:radial-gradient(circle at 38% 30%,#4caf50,#2e7d32 72%);}
+  .canopy .b2{width:52%;height:56%;left:0;top:30%;background:radial-gradient(circle at 40% 32%,#43a047,#27692c 75%);}
+  .canopy .b3{width:52%;height:56%;right:0;top:30%;background:radial-gradient(circle at 40% 32%,#4caf50,#2b7431 75%);}
+  .canopy .b4{width:46%;height:44%;left:27%;top:0;background:radial-gradient(circle at 42% 34%,#66bb6a,#35843a 78%);}
+  .lemon-dot{position:absolute; width:11%; aspect-ratio:.86; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#cde86b,#8ac926 75%);
+    box-shadow:inset -2px -3px 4px rgba(90,120,10,.45); z-index:2;}
+  .trunk{position:absolute; left:50%; bottom:4%; width:17%; max-width:34px; height:57%;
+    transform:translateX(-50%); border-radius:8px 8px 5px 5px;
+    background:linear-gradient(90deg,#6d4a2a,#8a6238 45%,#5f3f22);
+    box-shadow:inset -4px 0 6px rgba(0,0,0,.3);}
+  .trunk::before{content:""; position:absolute; inset:6% 22%;
+    background:repeating-linear-gradient(180deg,transparent 0 9px,rgba(0,0,0,.18) 9px 11px);
+    border-radius:6px;}
+  .mound{position:absolute; left:50%; bottom:1.5%; width:56%; height:11%; transform:translateX(-50%);
+    background:radial-gradient(ellipse at 50% 30%,#8a6238,#6d4a2a 78%); border-radius:50%;}
+  .hole{position:absolute; left:50%; bottom:7.5%; width:26%; max-width:46px; aspect-ratio:1.25;
+    transform:translateX(-50%); background:radial-gradient(ellipse at 50% 42%,#120a04 55%,#33200f 82%,transparent 100%);
+    border-radius:50%; z-index:2;}
+  .frass{position:absolute; left:50%; bottom:2.2%; transform:translateX(-50%); z-index:3;
+    width:44%; height:9%; opacity:0; transition:opacity .15s; pointer-events:none;
+    background:
+      radial-gradient(circle at 18% 70%,#e8d3a1 0 3px,transparent 4px),
+      radial-gradient(circle at 34% 45%,#d9bd7e 0 3.5px,transparent 4.5px),
+      radial-gradient(circle at 50% 72%,#efdfae 0 4px,transparent 5px),
+      radial-gradient(circle at 66% 42%,#d9bd7e 0 3px,transparent 4px),
+      radial-gradient(circle at 82% 68%,#e8d3a1 0 3.5px,transparent 4.5px),
+      radial-gradient(ellipse at 50% 78%,rgba(222,196,138,.85),transparent 68%);}
+  .tree.warn .frass{opacity:1; animation:rustle .16s ease-in-out infinite alternate;}
+  .tree.warn .hole{animation:holepulse .3s ease-in-out infinite alternate;}
+  @keyframes rustle{from{transform:translateX(-53%) rotate(-1.4deg);}to{transform:translateX(-47%) rotate(1.4deg);}}
+  @keyframes holepulse{from{filter:brightness(1);}to{filter:brightness(1.9);}}
+  .tree.infested .canopy{filter:saturate(var(--sat,1)) brightness(var(--bri,1));}
+  .tree.dead{cursor:default;}
+  .tree.dead .canopy{filter:grayscale(.85) sepia(.55) brightness(.72); transform:translateX(-50%) translateY(7%) rotate(-2deg);}
+  .tree.dead .lemon-dot{opacity:.18; filter:grayscale(1);}
+  .tree.dead .trunk{filter:grayscale(.6) brightness(.7);}
+  .tree.dead .mound{filter:grayscale(.8) brightness(.8);}
+  .countdown{position:absolute; z-index:6; left:calc(50% + 27px); bottom:7%;
+    width:44px; height:44px; pointer-events:none; filter:drop-shadow(0 3px 4px rgba(20,50,20,.4));}
+  .countdown svg{width:100%; height:100%; transform:rotate(-90deg);}
+  .countdown .ring-bg{fill:rgba(255,255,255,.92);}
+  .countdown .ring{fill:none; stroke:#57b93c; stroke-width:5; stroke-linecap:round;}
+  .countdown b{position:absolute; inset:0; display:grid; place-items:center;
+    font-size:1.15rem; font-weight:900; color:#14532d; font-variant-numeric:tabular-nums;}
+  .countdown.warn .ring{stroke:#f08c2e;}
+  .countdown.warn b{color:#b25e00;}
+  .countdown.danger .ring{stroke:#d64545;}
+  .countdown.danger b{color:#b81f1f;}
+  .countdown.danger{animation:cdpulse .32s ease-in-out infinite alternate;}
+  @keyframes cdpulse{from{transform:scale(1);}to{transform:scale(1.16);}}
+  .tree.shake .canopy{animation:treeshake .3s ease;}
+  @keyframes treeshake{25%{transform:translateX(-52%) rotate(-2deg);}60%{transform:translateX(-48%) rotate(2deg);}}
+
+  /* ---------- Creatures ---------- */
+  .creature{position:absolute; z-index:4; width:clamp(52px,10.5vw,86px); aspect-ratio:1;
+    left:50%; pointer-events:none; opacity:0;
+    transform:translate(-50%,46%) scale(.55); transform-origin:50% 90%;
+    transition:transform .22s cubic-bezier(.2,1.6,.4,1), opacity .15s;
+    filter:drop-shadow(0 5px 5px rgba(20,50,20,.35));}
+  .creature svg{width:100%; height:100%; display:block; overflow:visible;}
+  .creature.trunk-pos{bottom:9%;}
+  .creature.leaf-pos{bottom:52%;}
+  .creature.show{opacity:1; transform:translate(-50%,0) scale(1);}
+  .creature.show .wig{animation:wiggle .38s ease-in-out infinite alternate; transform-origin:50% 85%;}
+  .creature.leaf-pos.show .wig{animation:bob 1.1s ease-in-out infinite alternate;}
+  @keyframes wiggle{from{transform:rotate(-6deg);}to{transform:rotate(6deg);}}
+  @keyframes bob{from{transform:translateY(-3px) rotate(-3deg);}to{transform:translateY(4px) rotate(3deg);}}
+  .creature.big{width:clamp(66px,13vw,108px);}
+  .creature.hurt{animation:hurtshake .22s ease;}
+  @keyframes hurtshake{25%{transform:translate(-58%,0) rotate(-7deg);}65%{transform:translate(-42%,0) rotate(7deg);}}
+  .creature.caught{transition:transform .34s ease-in, opacity .34s; opacity:0;
+    transform:translate(-50%,-95%) scale(.7) rotate(24deg);}
+  .creature.escaped{transition:transform .3s ease-in, opacity .3s; opacity:0;
+    transform:translate(-50%,55%) scale(.5);}
+  .creature.spared{transition:transform .5s ease-in, opacity .5s; opacity:0;
+    transform:translate(30%,-120%) scale(.8) rotate(14deg);}
+  .hp-pip{position:absolute; top:-9px; left:50%; transform:translateX(-50%); display:flex; gap:3px;}
+  .hp-pip i{width:9px;height:9px;border-radius:50%;background:#e05252;border:1.5px solid #fff;}
+  .hp-pip i.off{background:rgba(255,255,255,.35);}
+
+  .float-label{position:absolute; z-index:7; left:50%; bottom:34%; transform:translateX(-50%);
+    font-weight:900; font-size:clamp(1rem,3.4vw,1.45rem); color:#fff; white-space:nowrap; pointer-events:none;
+    text-shadow:0 2px 0 rgba(20,83,45,.65),0 0 12px rgba(20,83,45,.4); animation:floatup .95s ease-out forwards;}
+  .float-label.bad{color:#ffd9d9; text-shadow:0 2px 0 rgba(140,20,20,.7);}
+  .float-label.gold{color:#ffe45e;}
+  @keyframes floatup{to{transform:translate(-50%,-64px); opacity:0;}}
+  .particle{position:absolute; z-index:7; width:9px; height:9px; border-radius:2px 8px 2px 8px;
+    pointer-events:none; animation:burst .6s ease-out forwards;}
+  @keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(220deg) scale(.4); opacity:0;}}
+
+  .toast{position:absolute; top:12px; left:50%; transform:translate(-50%,-8px); z-index:8;
+    background:rgba(20,60,32,.88); color:#f2fbe9; font-weight:700; font-size:.95rem;
+    padding:8px 18px; border-radius:99px; opacity:0; transition:.25s; pointer-events:none;
+    max-width:92%; text-align:center;}
+  .toast.on{opacity:1; transform:translate(-50%,0);}
+
+  /* ---------- Overlays ---------- */
+  .overlay{position:absolute; inset:0; z-index:10; display:grid; place-items:center; padding:14px;
+    background:rgba(16,48,26,.45); backdrop-filter:blur(3px);}
+  .overlay[hidden]{display:none;}
+  .panel{background:var(--panel); color:var(--ink); border-radius:22px; padding:24px 26px;
+    max-width:580px; width:100%; max-height:100%; overflow:auto; text-align:center;
+    box-shadow:0 24px 60px rgba(0,0,0,.35); border:2px solid var(--line);}
+  .panel .orchard{font-size:.82rem; font-weight:900; letter-spacing:.3em; color:var(--green); margin:0 0 4px;}
+  .panel h1{margin:0 0 8px; font-size:clamp(1.55rem,5.4vw,2.3rem); font-weight:900; line-height:1.25; color:var(--green-deep);}
+  .panel h1 .hl{color:#d99a00;}
+  .panel p{margin:0 0 14px; line-height:1.75; color:var(--ink-soft); font-size:.98rem;}
+  .panel p b{color:var(--ink);}
+  .howto{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:0 0 16px; text-align:left;}
+  .howto div{background:var(--chip); border:1.5px solid var(--line); border-radius:14px; padding:10px 12px;}
+  .howto .n{display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%;
+    background:var(--green); color:#fff; font-weight:900; font-size:.8rem; margin-bottom:5px;}
+  .howto p{margin:0; font-size:.86rem; line-height:1.6;}
+  .diff{display:flex; gap:8px; justify-content:center; margin:0 0 16px; flex-wrap:wrap;}
+  .diff button{border:2px solid var(--line); background:var(--chip); color:var(--ink);
+    border-radius:99px; padding:8px 20px; font-weight:900; font-size:.95rem;}
+  .diff button[aria-pressed="true"]{background:var(--green); border-color:var(--green); color:#fff;}
+  .big-btn{background:linear-gradient(180deg,#57b93c,#2e8b2e); color:#fff; border:none;
+    font-size:1.18rem; font-weight:900; padding:14px 46px; border-radius:99px; min-height:54px;
+    box-shadow:0 8px 0 #1e6423, 0 16px 28px rgba(30,100,35,.35); transition:transform .1s, box-shadow .1s;}
+  .big-btn:hover{transform:translateY(-2px); box-shadow:0 10px 0 #1e6423,0 18px 30px rgba(30,100,35,.35);}
+  .big-btn:active{transform:translateY(5px); box-shadow:0 3px 0 #1e6423;}
+  .ghost-btn{background:none; border:2px solid var(--line); color:var(--ink); font-weight:900;
+    padding:12px 30px; border-radius:99px; font-size:1rem; min-height:52px;}
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:0 0 16px;}
+  .stats div{background:var(--chip); border:1.5px solid var(--line); border-radius:14px; padding:10px 6px;}
+  .stats .v{font-size:1.5rem; font-weight:900; line-height:1.2; font-variant-numeric:tabular-nums;}
+  .stats .k{font-size:.76rem; font-weight:700; color:var(--ink-soft); letter-spacing:.08em;}
+  .rank{font-size:1.25rem; font-weight:900; color:#d99a00; margin:0 0 6px;}
+  .panel .foot{margin:14px 0 0; font-size:.88rem;}
+  .panel .foot a{color:var(--green); font-weight:900; text-decoration:none; padding:6px 2px; display:inline-block;}
+  .panel .foot a:hover{text-decoration:underline;}
+  .btn-row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+
+  /* ---------- Below stage ---------- */
+  .below{display:grid; grid-template-columns:1.25fr 1fr; gap:10px; margin-top:12px;}
+  .card{background:var(--panel); border:1.5px solid var(--line); border-radius:18px; padding:14px 18px;}
+  .card h2{margin:0 0 10px; font-size:.95rem; font-weight:900; letter-spacing:.1em; color:var(--green-deep);}
+  .legend{display:flex; flex-wrap:wrap; gap:8px 18px;}
+  .legend span{display:inline-flex; align-items:center; gap:7px; font-weight:700; font-size:.92rem;}
+  .legend svg{width:34px; height:34px; flex:none;}
+  .legend .pts{color:var(--green); font-weight:900;}
+  .legend .no{color:var(--danger); font-weight:900;}
+  .tip p{margin:0; line-height:1.75; color:var(--ink-soft); font-size:.94rem; min-height:3.3em;}
+  .tip p b{color:var(--ink);}
+  .keys-hint{margin:12px 2px 0; font-size:.82rem; color:var(--ink-soft); text-align:center;}
+
+  @media (max-width:640px){
+    .wrap{padding:10px 10px 24px;}
+    .stage{aspect-ratio:3/4.05; border-radius:20px;}
+    .chip{min-width:70px; padding:5px 11px 6px;}
+    .chip .value{font-size:1.12rem;}
+    .chip.grow{flex-basis:130px;}
+    .icon-btn{width:46px;}
+    .below{grid-template-columns:1fr;}
+    .howto{grid-template-columns:1fr; gap:6px; margin-bottom:11px;}
+    .howto div{display:flex; gap:9px; align-items:flex-start; padding:7px 10px;}
+    .howto .n{flex:none; margin-top:1px;}
+    .howto p{font-size:.83rem; line-height:1.5;}
+    .panel{padding:15px 16px 17px;}
+    .panel h1{font-size:1.42rem; margin-bottom:5px;}
+    .panel h1 br{display:none;}
+    .panel p{font-size:.88rem; line-height:1.58; margin-bottom:10px;}
+    .countdown{width:37px; height:37px; left:calc(50% + 21px);}
+    .countdown b{font-size:1rem;}
+    .canopy{width:min(94%,168px);}
+    .tree:nth-child(3n+2) .canopy{width:min(100%,184px);}
+    .diff{margin-bottom:11px;}
+    .diff button{padding:6px 15px; font-size:.9rem;}
+    .big-btn{padding:12px 34px; font-size:1.08rem; min-height:50px;}
+    .tree .key{display:none;}
+    .keys-hint{display:none;}
+    .leaves svg{width:13px;height:13px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .cloud{animation:none;}
+    .creature.show .wig,.tree.warn .frass,.tree.warn .hole{animation:none;}
+  }
+</style>
 </head>
 <body>
-<p>正在前往小遊戲…<a href="https://muse.ai/s/ning-meng-yuan-zhua-xing-tian-78c95545-xyo6xogxhxhixmxxw/4GpzpaReB4YAnViJXRSJ52AiXB34jzNNB13gzB36PB4">點這裡玩</a></p>
-<script>location.replace("https://muse.ai/s/ning-meng-yuan-zhua-xing-tian-78c95545-xyo6xogxhxhixmxxw/4GpzpaReB4YAnViJXRSJ52AiXB34jzNNB13gzB36PB4");</script>
+<main class="wrap">
+
+  <!-- HUD -->
+  <div class="hud" aria-live="off">
+    <div class="chip"><span class="label">分數</span><span class="value" id="hudScore">0</span></div>
+    <div class="chip"><span class="label">已抓幼蟲</span><span class="value"><span id="hudCaught">0</span><small> 隻</small></span></div>
+    <div class="chip combo" id="chipCombo"><span class="label">連擊</span><span class="value" id="hudCombo">×0</span></div>
+    <div class="chip grow">
+      <span class="label">巡園時間 <span id="hudTime" style="letter-spacing:0">60 秒</span></span>
+      <div class="timebar" id="timebar"><i id="timeFill"></i></div>
+    </div>
+    <div class="chip"><span class="label">果園血量</span><span class="leaves" id="hudLeaves" aria-label="果園血量"></span></div>
+    <div class="hud-btns">
+      <button class="icon-btn" id="btnSound" aria-label="音效開關" aria-pressed="true"></button>
+      <button class="icon-btn" id="btnPause" aria-label="暫停" disabled></button>
+    </div>
+  </div>
+
+  <!-- Stage -->
+  <section class="stage" id="stage" aria-label="檸檬園遊戲畫面">
+    <div class="sun"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <svg class="mountains" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,300 L0,190 L150,90 L300,180 L470,40 L640,170 L790,80 L1000,200 L1000,300 Z" fill="#7fb98e" opacity=".55"/>
+      <path d="M0,300 L0,240 L220,150 L420,235 L620,130 L830,230 L1000,165 L1000,300 Z" fill="#5da873" opacity=".65"/>
+    </svg>
+    <div class="ground"></div>
+    <div class="grid" id="grid"></div>
+    <div class="flash" id="flash"></div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <!-- Start overlay -->
+    <div class="overlay" id="ovStart">
+      <div class="panel">
+        <p class="orchard">高樹鴻福有機檸檬園</p>
+        <h1>抓星天牛幼蟲<br><span class="hl">巡園大作戰</span></h1>
+        <p>星天牛的幼蟲躲在檸檬樹幹裡蛀食。<b>有機栽培不能噴農藥</b>，只能靠巡園看準樹下的木屑，把幼蟲一隻隻鉤出來！</p>
+        <div class="howto">
+          <div><span class="n">1</span><p><b>看木屑</b>：樹下出現木屑，開始倒數 5 秒。</p></div>
+          <div><span class="n">2</span><p><b>抓幼蟲</b>：露頭後點中牠，越快分越高；倒數結束樹會枯死、扣血量。</p></div>
+          <div><span class="n">3</span><p><b>護益蟲</b>：瓢蟲、蜜蜂是幫手，不要抓。</p></div>
+        </div>
+        <div class="diff" role="group" aria-label="選擇難度">
+          <button data-diff="easy" aria-pressed="false">新手巡園</button>
+          <button data-diff="normal" aria-pressed="true">熟手巡園</button>
+          <button data-diff="hard" aria-pressed="false">園長巡園</button>
+        </div>
+        <button class="big-btn" id="btnStart">開始巡園（60 秒）</button>
+        <p class="foot" id="bestLine" hidden></p>
+      </div>
+    </div>
+
+    <!-- Pause overlay -->
+    <div class="overlay" id="ovPause" hidden>
+      <div class="panel">
+        <h1>巡園休息中</h1>
+        <p>喝口檸檬水，幼蟲先等你一下。</p>
+        <div class="btn-row">
+          <button class="big-btn" id="btnResume">繼續巡園</button>
+          <button class="ghost-btn" id="btnQuit">結束本局</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- End overlay -->
+    <div class="overlay" id="ovEnd" hidden>
+      <div class="panel">
+        <p class="orchard">巡園結束</p>
+        <h1 id="endTitle">辛苦了，巡園員！</h1>
+        <p class="rank" id="endRank"></p>
+        <p id="endMsg"></p>
+        <div class="stats">
+          <div><div class="v" id="stScore">0</div><div class="k">總分</div></div>
+          <div><div class="v" id="stCaught">0</div><div class="k">抓到幼蟲</div></div>
+          <div><div class="v" id="stCombo">×0</div><div class="k">最高連擊</div></div>
+          <div><div class="v" id="stAcc">—</div><div class="k">命中率</div></div>
+          <div><div class="v" id="stEscaped">0</div><div class="k">枯死樹木</div></div>
+          <div><div class="v" id="stSpared">0</div><div class="k">放過益蟲</div></div>
+        </div>
+        <div class="btn-row">
+          <button class="big-btn" id="btnAgain">再巡一圈</button>
+          <button class="ghost-btn" id="btnMenu">回主選單</button>
+        </div>
+        <p class="foot">不用農藥的檸檬，靠的就是這樣一棵棵巡出來的。<br>
+          <a href="https://buylemon.com.tw" target="_blank" rel="noopener">認識高樹鴻福有機檸檬園 →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Legend + tips -->
+  <div class="below">
+    <div class="card">
+      <h2>巡園圖鑑</h2>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="card tip">
+      <h2>巡園小知識</h2>
+      <p id="tipText"></p>
+    </div>
+  </div>
+  <p class="keys-hint">鍵盤玩家：數字鍵 1–9 對應九棵樹，P 暫停，M 音效開關。</p>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ============ Creature artwork (inline SVG) ============ */
+function larvaSVG(big){
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><g class="wig">'
+    + '<path d="M50 96 C30 88 22 66 30 46 C36 30 46 20 58 16" fill="none" stroke="#e9d9ae" stroke-width="27" stroke-linecap="round"/>'
+    + '<path d="M50 96 C30 88 22 66 30 46 C36 30 46 20 58 16" fill="none" stroke="#d9c48c" stroke-width="27" stroke-linecap="round" stroke-dasharray="3 9" opacity=".55"/>'
+    + '<ellipse cx="62" cy="17" rx="15" ry="13" fill="#8a5a2b"/>'
+    + '<path d="M52 8 q10 -7 20 0" fill="none" stroke="#6d4520" stroke-width="3" stroke-linecap="round"/>'
+    + '<circle cx="57" cy="15" r="2.6" fill="#2b1a08"/><circle cx="68" cy="15" r="2.6" fill="#2b1a08"/>'
+    + '<path d="M57 24 q5 4 11 0" fill="none" stroke="#2b1a08" stroke-width="2.6" stroke-linecap="round"/>'
+    + '<path d="M72 10 l9 -6 M74 16 l10 -2" stroke="#6d4520" stroke-width="3" stroke-linecap="round"/>'
+    + '<path d="M34 58 l-10 4 M38 72 l-10 5 M46 84 l-9 6" stroke="#c9ae72" stroke-width="4" stroke-linecap="round"/>'
+    + (big ? '<path d="M44 34 l14 8 M40 48 l15 7" stroke="#b89b5e" stroke-width="3.4" stroke-linecap="round"/>' : '')
+    + '</g></svg>';
+}
+function beetleSVG(){
+  var spots = [[42,44],[58,40],[50,56],[38,62],[62,60],[47,72],[58,74],[34,50],[66,48]]
+    .map(function(s){ return '<circle cx="'+s[0]+'" cy="'+s[1]+'" r="3.1" fill="#f4f4f4"/>'; }).join('');
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><g class="wig">'
+    + '<path d="M44 22 C30 6 16 2 6 6 M56 22 C70 6 84 2 94 6" fill="none" stroke="#222" stroke-width="3.4" stroke-linecap="round"/>'
+    + '<path d="M44 22 C30 6 16 2 6 6 M56 22 C70 6 84 2 94 6" fill="none" stroke="#eee" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="2 7"/>'
+    + '<path d="M32 52 l-16 8 M34 68 l-15 12 M68 52 l16 8 M66 68 l15 12" stroke="#222" stroke-width="4.4" stroke-linecap="round"/>'
+    + '<ellipse cx="50" cy="58" rx="21" ry="30" fill="#26262b"/>'
+    + '<path d="M50 30 v56" stroke="#101014" stroke-width="2.6"/>'
+    + spots
+    + '<circle cx="50" cy="25" r="10" fill="#1b1b1f"/>'
+    + '<circle cx="46" cy="23" r="2.2" fill="#fff"/><circle cx="54" cy="23" r="2.2" fill="#fff"/>'
+    + '</g></svg>';
+}
+function ladybugSVG(){
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><g class="wig">'
+    + '<path d="M30 58 l-14 6 M32 74 l-12 10 M70 58 l14 6 M68 74 l12 10" stroke="#333" stroke-width="4.4" stroke-linecap="round"/>'
+    + '<circle cx="50" cy="58" r="30" fill="#e23b3b"/>'
+    + '<path d="M50 30 v56" stroke="#7d1616" stroke-width="3"/>'
+    + '<circle cx="37" cy="48" r="5" fill="#26262b"/><circle cx="63" cy="48" r="5" fill="#26262b"/>'
+    + '<circle cx="35" cy="68" r="4.4" fill="#26262b"/><circle cx="65" cy="68" r="4.4" fill="#26262b"/>'
+    + '<circle cx="50" cy="62" r="4" fill="#26262b"/>'
+    + '<path d="M34 34 a30 30 0 0 1 32 0 l-4 8 a20 20 0 0 0 -24 0 Z" fill="#26262b"/>'
+    + '<circle cx="43" cy="36" r="3" fill="#fff"/><circle cx="57" cy="36" r="3" fill="#fff"/>'
+    + '<path d="M42 24 q-5 -9 -12 -11 M58 24 q5 -9 12 -11" fill="none" stroke="#26262b" stroke-width="3.2" stroke-linecap="round"/>'
+    + '</g></svg>';
+}
+function beeSVG(){
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><g class="wig">'
+    + '<ellipse cx="34" cy="30" rx="17" ry="10" fill="#dff3ff" opacity=".9" transform="rotate(-28 34 30)"/>'
+    + '<ellipse cx="66" cy="30" rx="17" ry="10" fill="#dff3ff" opacity=".9" transform="rotate(28 66 30)"/>'
+    + '<ellipse cx="50" cy="60" rx="24" ry="28" fill="#f7c948"/>'
+    + '<path d="M28 52 q22 9 44 0 l0 11 q-22 9 -44 0 Z" fill="#33302a"/>'
+    + '<path d="M30 74 q20 8 40 0 l-3 10 q-17 6 -34 0 Z" fill="#33302a"/>'
+    + '<circle cx="42" cy="44" r="3.2" fill="#26262b"/><circle cx="58" cy="44" r="3.2" fill="#26262b"/>'
+    + '<path d="M44 52 q6 5 12 0" fill="none" stroke="#26262b" stroke-width="2.8" stroke-linecap="round"/>'
+    + '<circle cx="35" cy="51" r="4" fill="#f6a5a5" opacity=".8"/><circle cx="65" cy="51" r="4" fill="#f6a5a5" opacity=".8"/>'
+    + '<path d="M42 24 q-3 -9 -10 -12 M58 24 q3 -9 10 -12" fill="none" stroke="#33302a" stroke-width="3.2" stroke-linecap="round"/>'
+    + '</g></svg>';
+}
+var ART = { larva:larvaSVG(false), big:larvaSVG(true), beetle:beetleSVG(), ladybug:ladybugSVG(), bee:beeSVG() };
+var LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C10 4 4 10 4 20c10 0 16-6 16-16Z" fill="#3d9b47"/><path d="M4 20C8 14 13 9 19 5" stroke="#1e6423" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
+var ICON_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4Z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
+var ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4Z" fill="currentColor"/><path d="m16 9 6 6M22 9l-6 6"/></svg>';
+var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="1.4"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.4"/></svg>';
+var ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5Z"/></svg>';
+
+/* ============ Build orchard ============ */
+var grid = document.getElementById('grid');
+var LEMON_SPOTS = [[18,38],[68,30],[44,58],[80,56],[28,72],[58,80]];
+var cells = [];
+for (var i = 0; i < 9; i++) {
+  var btn = document.createElement('button');
+  btn.className = 'tree';
+  btn.type = 'button';
+  btn.disabled = true;
+  btn.setAttribute('aria-label', '第 ' + (i + 1) + ' 棵檸檬樹');
+  var lemons = LEMON_SPOTS.map(function(s, j){
+    var x = (s[0] + ((i * 7 + j * 13) % 11) - 5), y = (s[1] + ((i * 5 + j * 7) % 9) - 4);
+    return '<span class="lemon-dot" style="left:'+x+'%;top:'+y+'%"></span>';
+  }).join('');
+  btn.innerHTML = '<span class="key">' + (i + 1) + '</span>'
+    + '<span class="canopy"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i>' + lemons + '</span>'
+    + '<span class="mound"></span><span class="trunk"></span><span class="hole"></span><span class="frass"></span>';
+  (function(idx){ btn.addEventListener('pointerdown', function(e){ e.preventDefault(); hitCell(idx); }); })(i);
+  grid.appendChild(btn);
+  cells.push(btn);
+}
+
+/* Legend */
+document.getElementById('legend').innerHTML =
+    '<span>' + ART.larva + '星天牛幼蟲 <b class="pts">+10 起</b></span>'
+  + '<span>' + ART.big + '大幼蟲（點 2 下）<b class="pts">+25 起</b></span>'
+  + '<span>' + ART.beetle + '星天牛成蟲 <b class="pts">+30</b></span>'
+  + '<span>' + ART.ladybug + '瓢蟲 <b class="no">不要抓</b></span>'
+  + '<span>' + ART.bee + '蜜蜂 <b class="no">不要抓</b></span>';
+
+/* Tips */
+var TIPS = [
+  '<b>看木屑找幼蟲：</b>星天牛幼蟲蛀食樹幹，洞口會排出木屑與蟲糞。遊戲裡木屑一出現就倒數 5 秒，沒處理樹就會枯死扣血量。',
+  '<b>有機不能噴藥：</b>有機檸檬園不用農藥，防治星天牛靠巡園檢查，再用鐵絲鉤把幼蟲勾出來。',
+  '<b>成蟲長這樣：</b>星天牛成蟲全身黑亮、布滿白斑，觸角比身體還長，夏天最常在樹幹上出現。',
+  '<b>益蟲是幫手：</b>瓢蟲會吃蚜蟲、蜜蜂幫忙授粉，園裡的生態越平衡，檸檬樹越健康。',
+  '<b>台灣檸檬是綠的：</b>台灣氣候溫暖，檸檬成熟時果皮仍是綠色，酸香一樣濃郁。',
+  '<b>友善草鴞農作：</b>鴻福有機檸檬園採草生栽培、不用除草劑與農藥，獲得友善草鴞農作標章。'
+];
+var tipIdx = 0, tipEl = document.getElementById('tipText');
+function showTip(){ tipEl.innerHTML = TIPS[tipIdx % TIPS.length]; tipIdx++; }
+showTip();
+setInterval(function(){ if (state !== 'playing') showTip(); }, 9000);
+
+/* ============ Sound ============ */
+var audioCtx = null, soundOn = true;
+function beep(freqA, freqB, dur, type, vol, delay){
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    var t = audioCtx.currentTime + (delay || 0);
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freqA, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(freqB, 1), t + dur);
+    g.gain.setValueAtTime(vol || .16, t);
+    g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + .02);
+  } catch (e) { /* audio unavailable */ }
+}
+var sfx = {
+  catchIt: function(combo){ var b = 520 + Math.min(combo, 12) * 36; beep(b, b * 1.9, .14, 'sine', .18); },
+  perfect: function(){ beep(880, 1320, .12, 'triangle', .18); beep(1320, 1760, .16, 'triangle', .16, .07); },
+  bigHit:  function(){ beep(300, 210, .12, 'square', .08); },
+  beetle:  function(){ beep(660, 990, .12, 'triangle', .18); beep(990, 1480, .18, 'triangle', .16, .08); },
+  bad:     function(){ beep(220, 130, .28, 'sawtooth', .1); },
+  miss:    function(){ beep(180, 120, .1, 'sine', .07); },
+  escape:  function(){ beep(420, 180, .3, 'triangle', .12); },
+  tick:    function(){ beep(1050, 1050, .06, 'sine', .07); },
+  heal:    function(){ beep(740, 1108, .2, 'sine', .14); },
+  end:     function(){ [523,659,784,1046].forEach(function(f,i){ beep(f, f, .24, 'triangle', .16, i * .13); }); }
+};
+
+/* ============ Game state ============ */
+var DIFFS = {
+  easy:   { spawnMin: 2000, spawnMax: 2700, emergeMin: 700, emergeMax: 1500, maxAlive: 3, label: '新手巡園' },
+  normal: { spawnMin: 1550, spawnMax: 2150, emergeMin: 800, emergeMax: 1900, maxAlive: 4, label: '熟手巡園' },
+  hard:   { spawnMin: 1180, spawnMax: 1680, emergeMin: 900, emergeMax: 2300, maxAlive: 5, label: '園長巡園' }
+};
+var GAME_MS = 60000, MAX_HEALTH = 10, FRASS_COUNTDOWN_MS = 5000, TREE_DEATH_DAMAGE = 2;
+var state = 'idle';           // idle | playing | paused | ended
+var diff = DIFFS.normal, diffKey = 'normal';
+var score, caught, combo, maxCombo, health, escaped, spared, clicks, hits, sinceHeal;
+var entities = {};            // cellIdx -> entity
+var deadTrees = {};           // cellIdx -> true
+var endAt = 0, nextSpawnAt = 0, pausedAt = 0, lastTickSec = -1, rafId = null;
+var bestScore = 0;
+
+var $ = function(id){ return document.getElementById(id); };
+var hudScore = $('hudScore'), hudCaught = $('hudCaught'), hudCombo = $('hudCombo'),
+    chipCombo = $('chipCombo'), hudTime = $('hudTime'), timebar = $('timebar'),
+    timeFill = $('timeFill'), hudLeaves = $('hudLeaves'),
+    toastEl = $('toast'), flashEl = $('flash'),
+    ovStart = $('ovStart'), ovPause = $('ovPause'), ovEnd = $('ovEnd'),
+    btnPause = $('btnPause'), btnSound = $('btnSound');
+
+btnSound.innerHTML = ICON_SOUND_ON;
+btnPause.innerHTML = ICON_PAUSE;
+function setTreesEnabled(on){ cells.forEach(function(c){ c.disabled = !on; }); }
+
+function renderLeaves(){
+  var html = '';
+  for (var i = 0; i < MAX_HEALTH; i++)
+    html += '<span class="' + (i < health ? '' : 'lost') + '">' + LEAF + '</span>';
+  hudLeaves.innerHTML = html;
+  hudLeaves.setAttribute('aria-label', '果園血量 ' + health + ' / ' + MAX_HEALTH);
+}
+function renderHUD(){
+  hudScore.textContent = score;
+  hudCaught.textContent = caught;
+  hudCombo.textContent = '×' + combo;
+  chipCombo.classList.toggle('hot', combo >= 5);
+  renderLeaves();
+}
+var toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 1500);
+}
+function floatLabel(cellIdx, text, cls){
+  var el = document.createElement('span');
+  el.className = 'float-label' + (cls ? ' ' + cls : '');
+  el.textContent = text;
+  cells[cellIdx].appendChild(el);
+  setTimeout(function(){ el.remove(); }, 980);
+}
+function burst(cellIdx){
+  var colors = ['#57b93c', '#a8d81e', '#f2c500', '#8ac926'];
+  for (var i = 0; i < 8; i++) {
+    var p = document.createElement('span');
+    p.className = 'particle';
+    p.style.left = '50%'; p.style.bottom = '26%';
+    p.style.background = colors[i % colors.length];
+    var ang = (i / 8) * Math.PI * 2 + Math.random() * .5, dist = 42 + Math.random() * 38;
+    p.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+    p.style.setProperty('--dy', Math.sin(ang) * dist - 26 + 'px');
+    cells[cellIdx].appendChild(p);
+    (function(el){ setTimeout(function(){ el.remove(); }, 650); })(p);
+  }
+}
+
+/* ============ Spawning ============ */
+function pickType(elapsedRatio){
+  var r = Math.random();
+  var beetleW = .05 + elapsedRatio * .05;
+  var bigW = .09 + elapsedRatio * .05;
+  if (r < .075) return 'ladybug';
+  if (r < .145) return 'bee';
+  if (r < .145 + beetleW) return 'beetle';
+  if (r < .145 + beetleW + bigW) return 'big';
+  return 'larva';
+}
+var RING_C = 2 * Math.PI * 19;
+function spawn(now){
+  var free = [];
+  for (var i = 0; i < 9; i++) if (!entities[i] && !deadTrees[i]) free.push(i);
+  if (!free.length) return;
+  var idx = free[Math.floor(Math.random() * free.length)];
+  var elapsedRatio = 1 - Math.max(0, endAt - now) / GAME_MS;
+  var type = pickType(elapsedRatio);
+  var beneficial = (type === 'ladybug' || type === 'bee');
+  var isLarva = (type === 'larva' || type === 'big');
+
+  var el = document.createElement('span');
+  el.className = 'creature ' + (beneficial ? 'leaf-pos' : 'trunk-pos') + (type === 'big' ? ' big' : '');
+  el.innerHTML = ART[type] + (type === 'big' ? '<span class="hp-pip"><i></i><i></i></span>' : '');
+  cells[idx].appendChild(el);
+
+  var ent = { type: type, el: el, hp: type === 'big' ? 2 : 1,
+              emerged: false, done: false, lockUntil: 0, cdEl: null, deadlineAt: 0 };
+  if (isLarva) {
+    /* Frass clue appears: 5-second countdown starts now */
+    ent.deadlineAt = now + FRASS_COUNTDOWN_MS;
+    ent.expireAt = ent.deadlineAt;
+    ent.emergeAt = now + diff.emergeMin + Math.random() * (diff.emergeMax - diff.emergeMin);
+    cells[idx].classList.add('warn', 'infested');
+    var cd = document.createElement('span');
+    cd.className = 'countdown';
+    cd.innerHTML = '<svg viewBox="0 0 44 44"><circle class="ring-bg" cx="22" cy="22" r="19"/>'
+      + '<circle class="ring" cx="22" cy="22" r="19" stroke-dasharray="' + RING_C.toFixed(1)
+      + '" stroke-dashoffset="0"/></svg><b>5</b>';
+    cells[idx].appendChild(cd);
+    ent.cdEl = cd;
+    ent.ringEl = cd.querySelector('.ring');
+    ent.numEl = cd.querySelector('b');
+  } else if (type === 'beetle') {
+    ent.emergeAt = now + 250;
+    ent.expireAt = now + 250 + 1150 * (1 - elapsedRatio * .25);
+    cells[idx].classList.add('warn');
+  } else {
+    ent.emergeAt = now;
+    ent.expireAt = now + 1750;
+  }
+  entities[idx] = ent;
+}
+function removeEntity(idx, animClass){
+  var e = entities[idx];
+  if (!e) return;
+  e.done = true;
+  delete entities[idx];
+  cells[idx].classList.remove('warn', 'infested');
+  cells[idx].style.removeProperty('--sat');
+  cells[idx].style.removeProperty('--bri');
+  if (e.cdEl) e.cdEl.remove();
+  if (animClass) {
+    e.el.classList.remove('show');
+    e.el.classList.add(animClass);
+    (function(el){ setTimeout(function(){ el.remove(); }, 560); })(e.el);
+  } else {
+    e.el.remove();
+  }
+}
+function clearAllEntities(){
+  Object.keys(entities).forEach(function(k){ removeEntity(+k, null); });
+  document.querySelectorAll('.float-label,.particle,.countdown').forEach(function(el){ el.remove(); });
+}
+
+/* ============ Hits ============ */
+function addScore(idx, pts, label, cls){
+  score = Math.max(0, score + pts);
+  floatLabel(idx, label, cls);
+  hudScore.classList.remove('score-pop');
+  void hudScore.offsetWidth;
+  hudScore.classList.add('score-pop');
+}
+function registerCatch(idx, pts, label, cls){
+  combo++; maxCombo = Math.max(maxCombo, combo);
+  caught++; hits++; sinceHeal++;
+  var bonus = combo > 0 && combo % 8 === 0 ? 10 : 0;
+  addScore(idx, pts + bonus, label + (bonus ? ' 連擊獎勵+' + bonus : ''), cls);
+  burst(idx);
+  if (sinceHeal >= 10 && health < MAX_HEALTH) {
+    health++; sinceHeal = 0;
+    toast('果園恢復元氣了，血量 +1');
+    sfx.heal();
+  }
+  if (caught % 10 === 0) showTip();
+  renderHUD();
+}
+function hitCell(idx){
+  if (state !== 'playing' || deadTrees[idx]) return;
+  clicks++;
+  var e = entities[idx];
+  if (!e) {
+    combo = 0; sfx.miss(); renderHUD();
+    cells[idx].classList.remove('shake'); void cells[idx].offsetWidth;
+    cells[idx].classList.add('shake');
+    return;
+  }
+  var now = performance.now();
+  if (now < e.lockUntil) { clicks--; return; }
+  if (!e.emerged) {
+    /* Frass clue is showing but the larva has not poked out yet:
+       hooking blind jams the hook briefly, so watch the countdown. */
+    clicks--;
+    e.lockUntil = now + 650;
+    floatLabel(idx, '還沒露頭！', 'bad');
+    sfx.miss();
+    cells[idx].classList.remove('shake'); void cells[idx].offsetWidth;
+    cells[idx].classList.add('shake');
+    return;
+  }
+  var timeBonus = e.deadlineAt ? Math.min(10, Math.ceil(Math.max(0, e.deadlineAt - now) / 1000) * 2) : 0;
+  switch (e.type) {
+    case 'larva':
+      registerCatch(idx, 10 + timeBonus, '搶救成功 +' + (10 + timeBonus), timeBonus >= 6 ? 'gold' : '');
+      if (timeBonus >= 6) sfx.perfect(); else sfx.catchIt(combo);
+      removeEntity(idx, 'caught');
+      break;
+    case 'big':
+      e.hp--;
+      if (e.hp > 0) {
+        hits++;
+        addScore(idx, 5, '再鉤一下 +5');
+        sfx.bigHit();
+        e.el.classList.remove('hurt'); void e.el.offsetWidth; e.el.classList.add('hurt');
+        var pips = e.el.querySelectorAll('.hp-pip i');
+        if (pips[1]) pips[1].classList.add('off');
+        renderHUD();
+      } else {
+        registerCatch(idx, 20 + timeBonus, '大幼蟲 +' + (20 + timeBonus), 'gold');
+        sfx.catchIt(combo);
+        removeEntity(idx, 'caught');
+      }
+      break;
+    case 'beetle':
+      registerCatch(idx, 30, '成蟲 +30', 'gold');
+      sfx.beetle();
+      toast('抓到星天牛成蟲，少一隻來產卵！');
+      removeEntity(idx, 'caught');
+      break;
+    case 'ladybug':
+    case 'bee':
+      combo = 0;
+      addScore(idx, -15, e.type === 'ladybug' ? '瓢蟲是益蟲 −15' : '蜜蜂是益蟲 −15', 'bad');
+      toast(e.type === 'ladybug' ? '瓢蟲會吃蚜蟲，是園裡的幫手！' : '蜜蜂幫忙授粉，不要抓牠！');
+      sfx.bad();
+      removeEntity(idx, 'spared');
+      renderHUD();
+      break;
+  }
+}
+
+/* ============ Main loop ============ */
+function loop(){
+  if (state !== 'playing') return;
+  var now = performance.now(); /* one clock for spawning, countdowns and clicks */
+  var remain = endAt - now;
+  if (remain <= 0) { finish(false); return; }
+
+  var sec = Math.ceil(remain / 1000);
+  hudTime.textContent = sec + ' 秒';
+  timeFill.style.width = (remain / GAME_MS * 100) + '%';
+  timebar.classList.toggle('low', remain <= 10000);
+  if (remain <= 5000 && sec !== lastTickSec) { lastTickSec = sec; sfx.tick(); }
+
+  /* countdown / emerge / expire */
+  Object.keys(entities).forEach(function(k){
+    var idx = +k, e = entities[idx];
+    if (!e || e.done) return;
+    if (e.deadlineAt) {
+      var remainMs = Math.max(0, e.deadlineAt - now);
+      var ratio = remainMs / FRASS_COUNTDOWN_MS;
+      if (e.ringEl) e.ringEl.style.strokeDashoffset = (RING_C * (1 - ratio)).toFixed(1);
+      if (e.numEl) e.numEl.textContent = Math.ceil(remainMs / 1000);
+      if (e.cdEl) {
+        e.cdEl.classList.toggle('warn', remainMs <= 3000 && remainMs > 1800);
+        e.cdEl.classList.toggle('danger', remainMs <= 1800);
+      }
+      /* canopy wilts as the countdown runs out */
+      cells[idx].style.setProperty('--sat', (0.35 + ratio * 0.65).toFixed(2));
+      cells[idx].style.setProperty('--bri', (0.78 + ratio * 0.22).toFixed(2));
+      if (remainMs <= 3000 && remainMs > 2900) sfx.tick();
+    }
+    if (!e.emerged && now >= e.emergeAt) {
+      e.emerged = true;
+      if (!e.deadlineAt) cells[idx].classList.remove('warn');
+      e.el.classList.add('show');
+    }
+    if (now >= e.expireAt) {
+      if (e.type === 'ladybug' || e.type === 'bee') {
+        spared++;
+        addScore(idx, 2, '放過益蟲 +2');
+        removeEntity(idx, 'spared');
+        renderHUD();
+      } else if (e.type === 'beetle') {
+        combo = 0;
+        floatLabel(idx, '成蟲飛走了', 'bad');
+        sfx.escape();
+        removeEntity(idx, 'spared');
+        renderHUD();
+      } else {
+        /* 5 seconds up, larva not handled: the tree dies, orchard loses health */
+        escaped++;
+        combo = 0;
+        health = Math.max(0, health - TREE_DEATH_DAMAGE);
+        deadTrees[idx] = true;
+        cells[idx].classList.add('dead');
+        floatLabel(idx, '樹枯死了 −' + TREE_DEATH_DAMAGE + ' 血', 'bad');
+        toast('倒數結束沒處理，這棵檸檬樹枯死了！');
+        sfx.escape();
+        beep(140, 70, .45, 'triangle', .18, .08);
+        flashEl.classList.add('on');
+        setTimeout(function(){ flashEl.classList.remove('on'); }, 220);
+        removeEntity(idx, 'escaped');
+        renderHUD();
+        if (health <= 0 || Object.keys(deadTrees).length >= 9) { finish(true); }
+      }
+    }
+  });
+  if (state !== 'playing') return;
+
+  /* spawn */
+  var alive = Object.keys(entities).length;
+  var elapsedRatio = 1 - remain / GAME_MS;
+  var maxAlive = diff.maxAlive;
+  if (now >= nextSpawnAt && alive < maxAlive) {
+    spawn(now);
+    var scale = 1 - elapsedRatio * .22;
+    nextSpawnAt = now + (diff.spawnMin + Math.random() * (diff.spawnMax - diff.spawnMin)) * scale;
+  } else if (now >= nextSpawnAt) {
+    nextSpawnAt = now + 160;
+  }
+  rafId = requestAnimationFrame(loop);
+}
+
+/* ============ Flow ============ */
+function resetStats(){
+  score = 0; caught = 0; combo = 0; maxCombo = 0; health = MAX_HEALTH;
+  escaped = 0; spared = 0; clicks = 0; hits = 0; sinceHeal = 0; lastTickSec = -1;
+  deadTrees = {};
+  cells.forEach(function(c){ c.classList.remove('dead', 'warn', 'infested'); });
+  clearAllEntities();
+  hudTime.textContent = '60 秒';
+  timeFill.style.width = '100%';
+  timebar.classList.remove('low');
+  renderHUD();
+}
+function startGame(){
+  resetStats();
+  ovStart.hidden = true; ovEnd.hidden = true; ovPause.hidden = true;
+  state = 'playing';
+  setTreesEnabled(true);
+  btnPause.disabled = false;
+  btnPause.innerHTML = ICON_PAUSE;
+  var now = performance.now();
+  endAt = now + GAME_MS;
+  nextSpawnAt = now + 450;
+  toast('巡園開始！木屑出現就倒數 5 秒，別讓樹枯死');
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(loop);
+}
+function pauseGame(){
+  if (state !== 'playing') return;
+  state = 'paused';
+  setTreesEnabled(false);
+  pausedAt = performance.now();
+  cancelAnimationFrame(rafId);
+  ovPause.hidden = false;
+  btnPause.innerHTML = ICON_PLAY;
+}
+function resumeGame(){
+  if (state !== 'paused') return;
+  var delta = performance.now() - pausedAt;
+  endAt += delta; nextSpawnAt += delta;
+  Object.keys(entities).forEach(function(k){
+    entities[k].emergeAt += delta;
+    entities[k].expireAt += delta;
+    if (entities[k].deadlineAt) entities[k].deadlineAt += delta;
+    if (entities[k].lockUntil) entities[k].lockUntil += delta;
+  });
+  state = 'playing';
+  setTreesEnabled(true);
+  ovPause.hidden = true;
+  btnPause.innerHTML = ICON_PAUSE;
+  rafId = requestAnimationFrame(loop);
+}
+function finish(treeDied){
+  state = 'ended';
+  setTreesEnabled(false);
+  cancelAnimationFrame(rafId);
+  clearAllEntities();
+  btnPause.disabled = true;
+  btnPause.innerHTML = ICON_PAUSE;
+  ovPause.hidden = true;
+  sfx.end();
+
+  if (score > bestScore) bestScore = score;
+  var rank, msg;
+  if (treeDied) {
+    rank = '果園血量耗盡';
+    msg = '有 ' + escaped + ' 棵樹在倒數 5 秒內沒被處理而枯死。真實的果園裡，巡園員就是這樣一棵棵檢查木屑、不讓幼蟲有機會蛀壞樹幹。';
+  } else if (score >= 460) {
+    rank = '檸檬園守護者';
+    msg = '眼明手快，木屑一出現就被你盯上，幼蟲根本來不及蛀壞檸檬樹！';
+  } else if (score >= 340) {
+    rank = '巡園高手';
+    msg = '抓蟲功夫了得，檸檬樹健康又安心。這就是有機果園不用農藥、靠人工巡園的日常。';
+  } else if (score >= 220) {
+    rank = '認真巡園員';
+    msg = '巡得很認真！記得先處理倒數快結束的樹，幼蟲一露頭就鉤出來。';
+  } else if (score >= 110) {
+    rank = '巡園新手';
+    msg = '剛上手難免漏抓幾隻。盯著樹下的木屑和倒數環，紅色就是快來不及了。';
+  } else {
+    rank = '檸檬樹在等你';
+    msg = '幼蟲們今天比較囂張。別急，看準木屑、等幼蟲露頭再出手，下一圈一定抓得更多。';
+  }
+  $('endTitle').textContent = treeDied ? '檸檬樹需要休息了' : '巡園完成，辛苦了！';
+  $('endRank').textContent = '稱號：' + rank + '（' + diff.label + '）';
+  $('endMsg').textContent = msg;
+  $('stScore').textContent = score;
+  $('stCaught').textContent = caught + ' 隻';
+  $('stCombo').textContent = '×' + maxCombo;
+  $('stAcc').textContent = clicks ? Math.round(hits / clicks * 100) + '%' : '—';
+  $('stEscaped').textContent = escaped + ' 棵';
+  $('stSpared').textContent = spared + ' 隻';
+  ovEnd.hidden = false;
+}
+function toMenu(){
+  state = 'idle';
+  setTreesEnabled(false);
+  cancelAnimationFrame(rafId);
+  clearAllEntities();
+  ovEnd.hidden = true; ovPause.hidden = true;
+  btnPause.disabled = true;
+  resetStats();
+  if (bestScore > 0) {
+    var bl = $('bestLine');
+    bl.hidden = false;
+    bl.textContent = '本裝置目前最高分：' + bestScore + ' 分';
+  }
+  ovStart.hidden = false;
+}
+
+/* ============ Controls ============ */
+document.querySelectorAll('.diff button').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('.diff button').forEach(function(x){ x.setAttribute('aria-pressed', 'false'); });
+    b.setAttribute('aria-pressed', 'true');
+    diffKey = b.getAttribute('data-diff');
+    diff = DIFFS[diffKey];
+    beep(700, 900, .08, 'sine', .1);
+  });
+});
+$('btnStart').addEventListener('click', startGame);
+$('btnAgain').addEventListener('click', startGame);
+$('btnMenu').addEventListener('click', toMenu);
+$('btnResume').addEventListener('click', resumeGame);
+$('btnQuit').addEventListener('click', function(){ finish(false); });
+btnPause.addEventListener('click', function(){
+  if (state === 'playing') pauseGame();
+  else if (state === 'paused') resumeGame();
+});
+btnSound.addEventListener('click', function(){
+  soundOn = !soundOn;
+  btnSound.innerHTML = soundOn ? ICON_SOUND_ON : ICON_SOUND_OFF;
+  btnSound.setAttribute('aria-pressed', String(soundOn));
+  if (soundOn) beep(700, 980, .1, 'sine', .12);
+});
+document.addEventListener('keydown', function(e){
+  if (e.key >= '1' && e.key <= '9') { hitCell(+e.key - 1); }
+  else if (e.key === 'p' || e.key === 'P') {
+    if (state === 'playing') pauseGame(); else if (state === 'paused') resumeGame();
+  }
+  else if (e.key === 'm' || e.key === 'M') { btnSound.click(); }
+});
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden && state === 'playing') pauseGame();
+});
+
+health = MAX_HEALTH; score = 0; caught = 0; combo = 0;
+renderHUD();
+})();
+</script>
 </body>
 </html>
